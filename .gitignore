@@ -1,0 +1,12 @@
+.idea/
+.vscode/
+target/
+.classpath
+.factorypath
+.project
+.settings/
+.mvn/wrapper/apache-maven-*/
+.mvn/wrapper/*.zip
+.mvn/wrapper/*.tar.gz
+*.log
+

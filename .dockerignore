@@ -1,0 +1,7 @@
+.git
+.idea
+*.log
+**/target
+**/node_modules
+**/dist
+**/.vite

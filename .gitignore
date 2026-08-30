@@ -9,4 +9,5 @@ target/
 .mvn/wrapper/*.zip
 .mvn/wrapper/*.tar.gz
 *.log
-
+node_modules/
+dist/

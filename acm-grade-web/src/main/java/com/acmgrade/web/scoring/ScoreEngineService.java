@@ -53,7 +53,6 @@ public class ScoreEngineService {
         List<BigDecimal> ordered = contestScores.stream()
                 .filter(Objects::nonNull)
                 .map(BigDecimalUtils::scale)
-                .sorted(Comparator.reverseOrder())
                 .toList();
         if (ordered.isEmpty()) {
             return BigDecimal.ZERO;
@@ -63,7 +62,7 @@ public class ScoreEngineService {
                 : config.aggregationStrategy();
         return switch (strategy) {
             case AVERAGE -> average(ordered);
-            case BEST -> ordered.getFirst();
+            case BEST -> ordered.stream().max(Comparator.naturalOrder()).orElse(BigDecimal.ZERO);
             case RECENT_N -> average(ordered.subList(0, Math.min(ordered.size(), Math.max(1, config.recentN() == null ? 1 : config.recentN()))));
         };
     }

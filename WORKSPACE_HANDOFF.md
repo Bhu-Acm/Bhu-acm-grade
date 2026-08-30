@@ -1,53 +1,44 @@
-# 工作交接文档
+# Final Handoff
 
-## 当前状态
+Date: 2026-08-30
 
-- 阶段 1-3 已完成并可运行。
-- 阶段 4 已启动，当前仅完成了权限种子更新。
-- 已更新 `UserAccountInitializer`，为 `SUPER_ADMIN` 和 `COACH` 补齐：
-  - `student:read/write`
-  - `period:read/write`
-  - `attendance:read/write`
+## Status
+- Core business modules are complete: users/roles/permissions, students, periods, attendance, nowcoder, codeforces, sync, scoring, reports, imports.
+- Vue frontend is complete and buildable.
+- Deployment files, env example, Dockerfiles, compose file, scripts, and smoke tests are in place.
 
-## 已确认的结构
+## Validation
+- `.\mvnw.cmd test -q` passed.
+- `npm run build` passed.
+- `docker compose config` was not run because Docker is not installed in this environment.
 
-- `acm-grade-domain`
-  - 已有 `StudentStatus`、`ExamPeriodStatus`、`PermissionCode`
-- `acm-grade-infra`
-  - 已有实体：
-    - `StudentEntity`
-    - `ExamPeriodEntity`
-    - `AttendanceRecordEntity`
-  - 已有仓储：
-    - `StudentRepository`
-    - `ExamPeriodRepository`
-    - `AttendanceRecordRepository`
-  - 已有迁移：
-    - `V3__students_periods_attendance_schema.sql`
-- `acm-grade-web`
-  - 已有统一响应、异常处理、JWT、安全链路、审计日志、用户/角色模块
+## Key Files
+- `README.md`
+- `.env.example`
+- `docker-compose.yml`
+- `acm-grade-web/src/main/resources/application.yml`
+- `acm-grade-web/src/test/java/com/acmgrade/web/FinalSmokeIntegrationTests.java`
 
-## 下一步要做
+## Default Accounts
+- `admin / Admin@12345`
+- `coach / Coach@12345`
+- `student / Student@12345`
 
-1. 补学生模块 DTO / Service / Controller / 测试。
-2. 补考核周期模块 DTO / Service / Controller / 测试。
-3. 补考勤模块 DTO / Service / Controller / 测试。
-4. 全部接口接入后端权限与审计日志。
-5. 跑 `mvn test` 并修复问题。
+## Permissions
+- `SUPER_ADMIN`: full management
+- `COACH`: students, attendance, sync, imports, reports, score preview
+- `STUDENT`: own scores and reports
 
-## 关键约束
+## Sync Notes
+- Platform sync goes through adapter layer.
+- Manual overrides are protected from silent overwrite.
+- Current known limitation: third-party field shape changes still require adapter updates.
 
-- 所有业务逻辑放在 Service / Domain 层。
-- Controller 只负责参数接收和响应。
-- 所有输入必须走 DTO + Bean Validation。
-- 权限必须在后端完成。
-- 全程保持首页、健康检查、登录认证和用户/角色模块可用。
+## Import Notes
+- Supported types: students, attendance, nowcoder, codeforces.
+- Import flow: preview first, then confirm.
+- Templates are downloadable from the API.
 
-## 建议优先检查的文件
-
-- `acm-grade-infra/src/main/java/com/acmgrade/infra/persistence/service/UserAccountInitializer.java`
-- `acm-grade-web/src/main/java/com/acmgrade/web/users/UserController.java`
-- `acm-grade-web/src/main/java/com/acmgrade/web/roles/RoleController.java`
-- `acm-grade-web/src/main/java/com/acmgrade/web/config/SecurityConfiguration.java`
-- `acm-grade-web/src/main/java/com/acmgrade/web/api/GlobalExceptionHandler.java`
-
+## Next Steps
+- Keep adapter parsing aligned with upstream platform changes.
+- Preserve smoke tests with any future API changes.

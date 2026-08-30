@@ -27,7 +27,9 @@ public class AcmGradeProperties {
     public static class PlatformApi {
 
         private String codeforcesBaseUrl = "https://codeforces.com/api";
-        private String nowcoderBaseUrl = "https://gw-c.nowcoder.com/api";
+        private String nowcoderBaseUrl = "https://dapi.nowcoder.com/v1";
+        private String nowcoderApiKey;
+        private String nowcoderBearerToken;
         private int timeoutMs = 5000;
         private int rateLimit = 5;
     }

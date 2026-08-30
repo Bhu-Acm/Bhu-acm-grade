@@ -10,7 +10,11 @@ public interface ScoreSnapshotRepository extends JpaRepository<ScoreSnapshotEnti
 
     Optional<ScoreSnapshotEntity> findByPeriodIdAndStudentIdAndRuleVersionId(Long periodId, Long studentId, Long ruleVersionId);
 
+    Optional<ScoreSnapshotEntity> findFirstByPeriodIdAndStudentIdOrderByCalculatedAtDescIdDesc(Long periodId, Long studentId);
+
     List<ScoreSnapshotEntity> findByPeriodIdAndRuleVersionIdOrderByRankAscStudentIdAsc(Long periodId, Long ruleVersionId);
 
     List<ScoreSnapshotEntity> findByPeriodIdOrderByRankAscStudentIdAsc(Long periodId);
+
+    List<ScoreSnapshotEntity> findByPeriodIdAndStudentIdOrderByCalculatedAtDescIdDesc(Long periodId, Long studentId);
 }

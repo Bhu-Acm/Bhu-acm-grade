@@ -23,6 +23,9 @@ public class NowcoderContestEntity extends AuditableEntity {
     @Column(name = "period_id", nullable = false)
     private Long periodId;
 
+    @Column(name = "paper_id")
+    private Long paperId;
+
     @Column(name = "name", nullable = false, length = 128)
     private String name;
 

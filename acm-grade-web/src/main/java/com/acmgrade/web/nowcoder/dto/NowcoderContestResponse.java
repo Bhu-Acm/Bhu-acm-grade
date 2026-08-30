@@ -6,6 +6,7 @@ import java.time.LocalDate;
 public record NowcoderContestResponse(
         Long id,
         Long periodId,
+        Long paperId,
         String name,
         LocalDate contestDate,
         Integer participantCount,

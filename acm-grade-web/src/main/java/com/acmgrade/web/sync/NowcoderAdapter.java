@@ -2,5 +2,7 @@ package com.acmgrade.web.sync;
 
 public interface NowcoderAdapter {
 
-    NowcoderSyncResult fetchStudent(String handle, String userId);
+    NowcoderUserRecordsResult fetchUserRecords(String userKey, Long startTimeMillis, Long endTimeMillis);
+
+    NowcoderPaperRecord fetchPaperRecord(String userKey, Long paperId);
 }

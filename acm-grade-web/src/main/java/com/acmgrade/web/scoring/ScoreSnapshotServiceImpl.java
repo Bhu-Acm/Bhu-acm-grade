@@ -118,7 +118,7 @@ public class ScoreSnapshotServiceImpl implements ScoreSnapshotService {
     @Transactional(readOnly = true)
     public ScoreSnapshotResponse get(Long periodId, Long studentId) {
         ensurePeriodExists(periodId);
-        return snapshotRepository.findByPeriodIdAndStudentIdAndRuleVersionId(periodId, studentId, resolveRule(null).getId())
+        return snapshotRepository.findFirstByPeriodIdAndStudentIdOrderByCalculatedAtDescIdDesc(periodId, studentId)
                 .map(this::toResponse)
                 .orElseThrow(() -> new BusinessException(ErrorCode.SCORE_SNAPSHOT_NOT_FOUND));
     }
@@ -127,8 +127,7 @@ public class ScoreSnapshotServiceImpl implements ScoreSnapshotService {
     @Transactional(readOnly = true)
     public List<ScoreTrendPoint> trend(Long periodId, Long studentId) {
         ensurePeriodExists(periodId);
-        List<ScoreSnapshotEntity> entities = snapshotRepository.findByPeriodIdOrderByRankAscStudentIdAsc(periodId).stream()
-                .filter(snapshot -> Objects.equals(snapshot.getStudentId(), studentId))
+        List<ScoreSnapshotEntity> entities = snapshotRepository.findByPeriodIdAndStudentIdOrderByCalculatedAtDescIdDesc(periodId, studentId).stream()
                 .sorted(Comparator.comparing(ScoreSnapshotEntity::getCalculatedAt))
                 .toList();
         return entities.stream()

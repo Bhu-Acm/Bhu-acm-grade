@@ -14,6 +14,8 @@ public record NowcoderContestUpdateRequest(
         @NotNull(message = "比赛日期不能为空")
         LocalDate contestDate,
 
+        Long paperId,
+
         @NotNull(message = "参赛人数不能为空")
         @Min(value = 1, message = "参赛人数必须大于 0")
         Integer participantCount,

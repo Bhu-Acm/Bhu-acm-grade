@@ -67,8 +67,12 @@ public class NowcoderServiceImpl implements NowcoderService {
     @Transactional
     public NowcoderContestResponse createContest(Long periodId, NowcoderContestCreateRequest request) {
         ensureEditablePeriod(periodId);
+        if (request.paperId() != null && contestRepository.findByPeriodIdAndPaperId(periodId, request.paperId()).isPresent()) {
+            throw new BusinessException(ErrorCode.NOWCODER_ALREADY_EXISTS);
+        }
         NowcoderContestEntity contest = new NowcoderContestEntity();
         contest.setPeriodId(periodId);
+        contest.setPaperId(request.paperId());
         contest.setName(request.name().trim());
         contest.setContestDate(request.contestDate());
         contest.setParticipantCount(request.participantCount());
@@ -83,7 +87,15 @@ public class NowcoderServiceImpl implements NowcoderService {
     public NowcoderContestResponse updateContest(Long id, NowcoderContestUpdateRequest request) {
         NowcoderContestEntity contest = findContest(id);
         ensureEditablePeriod(contest.getPeriodId());
+        if (request.paperId() != null) {
+            contestRepository.findByPeriodIdAndPaperId(contest.getPeriodId(), request.paperId())
+                    .filter(existing -> !Objects.equals(existing.getId(), contest.getId()))
+                    .ifPresent(existing -> {
+                        throw new BusinessException(ErrorCode.NOWCODER_ALREADY_EXISTS);
+                    });
+        }
         NowcoderContestResponse before = toResponse(contest);
+        contest.setPaperId(request.paperId());
         contest.setName(request.name().trim());
         contest.setContestDate(request.contestDate());
         contest.setParticipantCount(request.participantCount());
@@ -137,7 +149,9 @@ public class NowcoderServiceImpl implements NowcoderService {
         NowcoderContestEntity contest = findContest(entity.getContestId());
         ensureEditablePeriod(contest.getPeriodId());
         ensureStudentExists(request.studentId());
-        if (entity.getManualOverride() && !Boolean.TRUE.equals(request.manualOverride()) && request.source() != PlatformDataSourceType.MANUAL) {
+        if (Boolean.TRUE.equals(entity.getManualOverride())
+                && !Boolean.TRUE.equals(request.manualOverride())
+                && request.source() != PlatformDataSourceType.MANUAL) {
             throw new BusinessException(ErrorCode.BUSINESS_ERROR, "人工覆盖数据不能被静默覆盖");
         }
         if (!Objects.equals(entity.getStudentId(), request.studentId())
@@ -222,11 +236,18 @@ public class NowcoderServiceImpl implements NowcoderService {
             return (root, query, cb) -> cb.conjunction();
         }
         String pattern = "%" + keyword.trim().toLowerCase() + "%";
-        return (root, query, cb) -> cb.like(cb.lower(root.get("name")), pattern);
+        return (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            predicates.add(cb.like(cb.lower(root.get("name")), pattern));
+            if (keyword.matches("\\d+")) {
+                predicates.add(cb.equal(root.get("paperId"), Long.valueOf(keyword)));
+            }
+            return cb.or(predicates.toArray(Predicate[]::new));
+        };
     }
 
     private NowcoderContestResponse toResponse(NowcoderContestEntity entity) {
-        return new NowcoderContestResponse(entity.getId(), entity.getPeriodId(), entity.getName(), entity.getContestDate(),
+        return new NowcoderContestResponse(entity.getId(), entity.getPeriodId(), entity.getPaperId(), entity.getName(), entity.getContestDate(),
                 entity.getParticipantCount(), entity.getSourceUrl(), entity.getCreatedAt(), entity.getUpdatedAt());
     }
 

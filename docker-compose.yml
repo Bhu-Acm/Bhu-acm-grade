@@ -1,0 +1,58 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: acm-grade-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-acm_grade}
+      POSTGRES_USER: ${POSTGRES_USER:-acm_grade}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-acm_grade}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - acm-grade-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-acm_grade} -d ${POSTGRES_DB:-acm_grade}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: acm-grade-web/Dockerfile
+    container_name: acm-grade-backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
+      SERVER_PORT: 8080
+      DATABASE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-acm_grade}
+      DATABASE_USERNAME: ${POSTGRES_USER:-acm_grade}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-acm_grade}
+      FRONTEND_ALLOWED_ORIGINS: ${FRONTEND_ALLOWED_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+      CODEFORCES_API_BASE_URL: ${CODEFORCES_API_BASE_URL:-https://codeforces.com/api}
+      NOWCODER_API_BASE_URL: ${NOWCODER_API_BASE_URL:-https://dapi.nowcoder.com/v1}
+      NOWCODER_API_KEY: ${NOWCODER_API_KEY:-}
+      NOWCODER_BEARER_TOKEN: ${NOWCODER_BEARER_TOKEN:-}
+      PLATFORM_API_TIMEOUT_MS: ${PLATFORM_API_TIMEOUT_MS:-5000}
+      PLATFORM_API_RATE_LIMIT: ${PLATFORM_API_RATE_LIMIT:-5}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-change-me-access-secret}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-change-me-refresh-secret}
+      JWT_ACCESS_EXPIRES_IN: ${JWT_ACCESS_EXPIRES_IN:-3600}
+      JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-604800}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+
+  frontend:
+    build:
+      context: ./acm-grade-frontend
+      dockerfile: Dockerfile
+    container_name: acm-grade-frontend
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+
+volumes:
+  acm-grade-postgres:

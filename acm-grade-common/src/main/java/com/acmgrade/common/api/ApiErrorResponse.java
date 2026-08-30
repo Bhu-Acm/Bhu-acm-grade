@@ -1,10 +1,8 @@
 package com.acmgrade.common.api;
 
 import com.acmgrade.common.exception.ErrorCode;
-import com.fasterxml.jackson.annotation.JsonInclude;
 import java.time.Instant;
 
-@JsonInclude(JsonInclude.Include.ALWAYS)
 public record ApiErrorResponse(
         boolean success,
         Object data,
@@ -24,4 +22,3 @@ public record ApiErrorResponse(
         return new ApiErrorResponse(false, data, message, errorCode.code(), Instant.now());
     }
 }
-

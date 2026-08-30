@@ -8,7 +8,9 @@
 
 ## 2. 技术栈
 
-必须使用 Java 生态，不使用 Node.js / TypeScript / NestJS / Next.js。
+必须按 README 统一为 Java 后端 + 独立 Vue 前端，不使用 Thymeleaf 页面。
+
+后端：
 
 - Java 21
 - Spring Boot 3.x
@@ -19,9 +21,6 @@
 - PostgreSQL
 - Redis
 - Quartz 或 Spring Scheduling
-- Thymeleaf
-- Bootstrap 5
-- ECharts
 - Apache POI
 - Jackson
 - Lombok
@@ -32,6 +31,13 @@
 - Mockito
 - Testcontainers
 - Docker Compose
+
+前端：
+
+- Vue 3
+- Vite
+- 独立部署
+- 通过 REST API 与后端交互
 
 推荐采用单体分层架构 + 多模块 Maven 工程，不要拆成微服务。
 
@@ -545,7 +551,7 @@ Controller 不得直接调用第三方接口。
 
 ## 12. 页面需求
 
-前端采用 Thymeleaf 页面，配合 Bootstrap 5 和 ECharts。
+前端采用 Vue 3 + Vite 独立前端，通过 API 与后端交互。
 
 ### 12.1 登录页
 

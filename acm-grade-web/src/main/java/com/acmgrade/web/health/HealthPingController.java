@@ -1,5 +1,6 @@
 package com.acmgrade.web.health;
 
+import com.acmgrade.common.api.ApiResponse;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
@@ -18,11 +19,10 @@ public class HealthPingController {
     }
 
     @GetMapping("/ping")
-    public Map<String, Object> ping() {
-        return Map.of(
+    public ApiResponse<Map<String, Object>> ping() {
+        return ApiResponse.success(Map.of(
                 "status", "UP",
                 "service", "acm-grade-web",
-                "timestamp", Instant.now(clock));
+                "timestamp", Instant.now(clock)));
     }
 }
-

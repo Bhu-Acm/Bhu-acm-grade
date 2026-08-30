@@ -11,8 +11,16 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class AcmGradeProperties {
 
     private String displayZone = TimeZones.ASIA_SHANGHAI;
+    private final Frontend frontend = new Frontend();
     private final PlatformApi platformApi = new PlatformApi();
     private final Jwt jwt = new Jwt();
+
+    @Getter
+    @Setter
+    public static class Frontend {
+
+        private String allowedOrigins = "http://localhost:5173,http://127.0.0.1:5173";
+    }
 
     @Getter
     @Setter
@@ -34,4 +42,3 @@ public class AcmGradeProperties {
         private long refreshExpiresIn = 604800L;
     }
 }
-
